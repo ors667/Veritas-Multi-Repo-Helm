@@ -23,10 +23,33 @@ spec:
         - port: 8080
           protocol: TCP
   egress:
-    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]  # DNS
-    - ports: [{ port: 5432, protocol: TCP }]   # Aurora PostgreSQL
-    - ports: [{ port: 6379, protocol: TCP }]   # Redis
-    - ports: [{ port: 443, protocol: TCP }]    # SQS + Secrets Manager + KMS (HTTPS via NAT)
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+    - ports:
+        - port: 6379
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+    - ports:
+        - port: 443
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
 ---
 # Reporter: no inbound HTTP, reaches Aurora (read) + SQS + S3 + regulatory endpoint
 apiVersion: networking.k8s.io/v1
@@ -45,9 +68,27 @@ spec:
         - port: 8080
           protocol: TCP
   egress:
-    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]  # DNS
-    - ports: [{ port: 5432, protocol: TCP }]   # Aurora read replica
-    - ports: [{ port: 443, protocol: TCP }]    # SQS, S3, Secrets Manager, regulatory repo (HTTPS)
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+    - ports:
+        - port: 443
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
 {{- end }}
 ---
 ########################################################################
