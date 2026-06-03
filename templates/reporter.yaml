@@ -94,12 +94,13 @@ spec:
   minReplicas: {{ .Values.reporter.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.reporter.autoscaling.maxReplicas }}
   metrics:
-    - type: Resource
-      resource:
-        name: cpu
+    - type: External
+      external:
+        metric:
+          name: queue_depth
         target:
-          type: Utilization
-          averageUtilization: {{ .Values.reporter.autoscaling.targetCPUUtilizationPercentage }}
+          type: Value
+          value: "100"
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 600  # Reporter — longer window, avoid mid-batch scale-down

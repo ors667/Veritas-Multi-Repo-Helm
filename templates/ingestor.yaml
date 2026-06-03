@@ -94,12 +94,13 @@ spec:
   minReplicas: {{ .Values.ingestor.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.ingestor.autoscaling.maxReplicas }}
   metrics:
-    - type: Resource
-      resource:
-        name: cpu
+    - type: External
+      external:
+        metric:
+          name: queue_depth
         target:
-          type: Utilization
-          averageUtilization: {{ .Values.ingestor.autoscaling.targetCPUUtilizationPercentage }}
+          type: Value
+          value: "100"
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 300
